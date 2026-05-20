@@ -1,0 +1,112 @@
+{
+  "info": {
+    "name": "Lab 2 Messenger - Variant 2",
+    "description": "API collection for Software Design Lab 2 (Message Status Tracking)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5050" },
+    { "key": "userAId", "value": "" },
+    { "key": "userBId", "value": "" },
+    { "key": "conversationId", "value": "" },
+    { "key": "messageId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Create User A (Alice)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alice\"\n}"
+        },
+        "url": "{{baseUrl}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('userAId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create User B (Bob)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Bob\"\n}"
+        },
+        "url": "{{baseUrl}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('userBId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send Message (A → B)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderId\": \"{{userAId}}\",\n  \"receiverId\": \"{{userBId}}\",\n  \"text\": \"Hello\"\n}"
+        },
+        "url": "{{baseUrl}}/messages"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('messageId', json.messageId);",
+              "pm.collectionVariables.set('conversationId', json.conversationId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Message Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/messages/{{messageId}}/status"
+      }
+    },
+    {
+      "name": "Get Conversation History",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/conversations/{{conversationId}}/messages"
+      }
+    },
+    {
+      "name": "ACK Read (Bob)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userBId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/messages/{{messageId}}/ack/read"
+      }
+    }
+  ]
+}
